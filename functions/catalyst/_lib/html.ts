@@ -58,7 +58,7 @@ function shell(body: string): string {
   return `
 <header class="cat-header">
   <a href="/catalyst" class="cat-brand">CATALYST<span class="cat-brand-dot">.</span></a>
-  <span class="cat-header-sub">by ISTSOS &middot; Supported by <img src="/catalyst/bpc-logo.png" alt="BPC" /></span>
+  <span class="cat-header-sub">by ISTSSOS &middot; Supported by <img src="/catalyst/bpc-logo.png" alt="BPC" /></span>
 </header>
 <main class="cat-main">${body}</main>
 <footer class="cat-footer">

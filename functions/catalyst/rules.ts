@@ -10,7 +10,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request }) => {
   const body = `
     <h1>Rules &amp; Conditions</h1>
     ${gated ? `<div class="cat-banner cat-banner-warn">Read through this once before you register — you'll be able to continue at the bottom.</div>` : ""}
-    <p class="cat-muted">These rules apply to every participant of ISTS CATALYST, the first interschool hackathon in Pokhara (Sat 12 Dec build day, Sun 13 Dec showcase), organised by ISTSOS at SOS Hermann Gmeiner Secondary School Gandaki and supported by Business Promotion Center (BPC).</p>
+    <p class="cat-muted">These rules apply to every participant of ISTS CATALYST, the first interschool hackathon in Pokhara (Sat 12 Dec build day, Sun 13 Dec showcase), organised by ISTSSOS at SOS Hermann Gmeiner Secondary School Gandaki and supported by Business Promotion Center (BPC).</p>
 
     <div class="card">
       <h3>1. Eligibility, teams and registration</h3>
@@ -22,7 +22,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request }) => {
         <li>The fee is NPR 700 per person, whether you are solo or in a team of up to 4. It covers all three food rounds.</li>
         <li>A person is confirmed only after the organisers verify their payment. A team is complete when every member is confirmed.</li>
         <li>Registration closes when seats are full or on the closing date announced on the site, whichever comes first.</li>
-        <li>The fee is not refunded once payment is verified, unless ISTSOS cancels or postpones the event.</li>
+        <li>The fee is not refunded once payment is verified, unless ISTSSOS cancels or postpones the event.</li>
       </ul>
     </div>
 
@@ -113,9 +113,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ request }) => {
         <li>No smoking, vaping, alcohol or drugs on campus. Follow the school's rules at all times.</li>
         <li>Leave the campus only with permission from a staff member, and sign out and in at the desk. The sprint clock does not stop for you.</li>
         <li>Look after school property and other teams' equipment. Damage must be reported and may be charged to the team.</li>
-        <li>You are responsible for your own devices and belongings. The school and ISTSOS are not liable for loss or damage.</li>
+        <li>You are responsible for your own devices and belongings. The school and ISTSSOS are not liable for loss or damage.</li>
         <li>Organisers may disqualify a team, without refund, for cheating, plagiarism, unsafe behaviour, damage, rule-breaking after one warning, or a serious conduct issue. The decision is final.</li>
-        <li>Teams keep ownership of their projects. By taking part, you allow ISTSOS, the school and BPC to show your project name, team name and photos or videos of the event in reports and promotion.</li>
+        <li>Teams keep ownership of their projects. By taking part, you allow ISTSSOS, the school and BPC to show your project name, team name and photos or videos of the event in reports and promotion.</li>
         <li>Participants under 18 need a parent or guardian's consent on the registration site before they can join. Photos and videos are taken at public events, and a guardian can ask the organisers not to feature their child.</li>
         <li>Organisers can change the schedule or rules for safety or logistics. Changes are announced on the site and at the briefing.</li>
       </ul>
