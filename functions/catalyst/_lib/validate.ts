@@ -7,7 +7,7 @@ export const signupSchema = z.object({
     .trim()
     .regex(/^[0-9+\s-]{7,15}$/, "Enter a valid phone number"),
   school: z.string().trim().min(2, "Enter your school name").max(120),
-  class: z.enum(["10", "11", "12", "gap"], { message: "Choose your class" }),
+  class: z.enum(["9", "10", "11", "12", "gap"], { message: "Choose your class" }),
   pin: z.string().regex(/^\d{4}$/, "PIN must be exactly 4 digits"),
 });
 

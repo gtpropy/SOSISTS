@@ -56,6 +56,11 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, data }) =
     <div class="card">
       <p>NPR <strong>${cfg.fee_amount}</strong> per person &middot; covers food on both event days.</p>
       ${cfg.payment_esewa_id || cfg.payment_khalti_id || cfg.payment_bank_account_number ? "" : banner("Payment instructions aren't set up yet — ask an organizer before paying.", "warn")}
+      <div style="text-align:center;margin:4px 0 14px">
+        <img src="/catalyst/esewa-qr.jpg" alt="eSewa payment QR code for SOS Hermann Gmeiner School Gandaki" style="max-width:220px;width:100%;border-radius:10px;border:1.5px solid var(--border-strong)" />
+        <p class="cat-muted" style="margin-top:6px">Scan with the eSewa app to pay SOS Hermann Gmeiner School Gandaki directly.</p>
+        ${cfg.payment_esewa_pan ? `<p class="cat-chip" style="display:inline-flex">PAN: <strong>${esc(cfg.payment_esewa_pan)}</strong></p>` : ""}
+      </div>
       ${cfg.payment_esewa_id ? `<p class="cat-chip">eSewa ID: <strong>${esc(cfg.payment_esewa_id)}</strong></p>` : ""}
       ${cfg.payment_khalti_id ? `<p class="cat-chip">Khalti ID: <strong>${esc(cfg.payment_khalti_id)}</strong></p>` : ""}
       ${cfg.payment_bank_account_number ? `<p class="cat-chip">${esc(cfg.payment_bank_name)}: <strong>${esc(cfg.payment_bank_account_name)} &middot; ${esc(cfg.payment_bank_account_number)}</strong></p>` : ""}

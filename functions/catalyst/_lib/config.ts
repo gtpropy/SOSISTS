@@ -15,6 +15,7 @@ export interface CatalystConfig {
   fee_amount: number;
   fee_currency: string;
   payment_esewa_id: string;
+  payment_esewa_pan: string;
   payment_khalti_id: string;
   payment_bank_name: string;
   payment_bank_account_name: string;
