@@ -22,3 +22,13 @@ bucket_name = "catalyst-uploads"
 #   wrangler pages secret put GMAIL_ADDRESS
 #   wrangler pages secret put GMAIL_APP_PASSWORD
 # Use a Gmail app password (myaccount.google.com/apppasswords), not your real password.
+#
+# Optional, one-time — enables auto-migration (every deploy applies any new
+# functions/catalyst/_migrations/*.sql file to the remote D1 database itself;
+# without this, builds/deploys proceed exactly as before, you'd just migrate
+# manually with the commands above instead). Create a Cloudflare API token
+# with Account > D1 > Edit permission (dash.cloudflare.com > My Profile >
+# API Tokens), then add it as CLOUDFLARE_API_TOKEN in the Pages project's
+# Settings > Environment variables — same place as GMAIL_ADDRESS above,
+# type Secret. That panel's variables are available during the build step
+# (where this runs), not just to deployed Functions.

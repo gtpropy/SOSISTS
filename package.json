@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && (node scripts/migrate-d1.mjs || true)",
     "start": "next start",
     "lint": "eslint",
     "preview": "npm run build && wrangler pages dev out",
     "deploy": "npm run build && wrangler pages deploy out",
+    "migrate:auto": "node scripts/migrate-d1.mjs",
     "migrate:local": "wrangler d1 execute catalyst-db --local --file=./functions/catalyst/_migrations/0001_init.sql",
     "migrate:remote": "wrangler d1 execute catalyst-db --remote --file=./functions/catalyst/_migrations/0001_init.sql",
     "migrate:local:0002": "wrangler d1 execute catalyst-db --local --file=./functions/catalyst/_migrations/0002_application.sql",
