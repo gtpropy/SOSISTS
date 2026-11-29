@@ -114,7 +114,7 @@ export function hasApplication(p: ParticipantRow): boolean {
   return Boolean(p.why_join) && Boolean(p.eligibility_doc_key);
 }
 
-/** "Student ID card" for enrolled Class 10/11/12 students; gap-year
+/** "Student ID card" for enrolled Class 9/10/11/12 students; gap-year
  * participants have no current school ID, so a Class 12 pass certificate
  * proves eligibility instead. */
 export function eligibilityDocLabel(p: Pick<ParticipantRow, "class">): string {

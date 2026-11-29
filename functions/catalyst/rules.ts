@@ -15,7 +15,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request }) => {
     <div class="card">
       <h3>1. Eligibility, teams and registration</h3>
       <ul>
-        <li>Open to students of Class 10, 11 and 12 and gap-year students of Pokhara city. Class 9 and Class 13 are not eligible.</li>
+        <li>Open to students of Class 9, 10, 11 and 12 and gap-year students of Pokhara Metropolitan City. Class 13 is not eligible.</li>
         <li>Join solo or in a team of up to 4. Team members may come from different schools.</li>
         <li>Each person may be in one team only.</li>
         <li>Register only at sosists.pages.dev/catalyst, with your own Reg.No and name. One person per login.</li>

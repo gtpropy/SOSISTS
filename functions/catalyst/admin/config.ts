@@ -23,6 +23,7 @@ const EDITABLE_KEYS = [
   "participant_cap",
   "fee_amount",
   "payment_esewa_id",
+  "payment_esewa_pan",
   "payment_khalti_id",
   "payment_bank_name",
   "payment_bank_account_name",
@@ -106,6 +107,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, data }) =
         <h3>Payment instructions</h3>
         <p class="cat-muted">These are shown to every participant on the Pay page. Real account details — enter them carefully.</p>
         ${field({ label: "eSewa ID", name: "payment_esewa_id", value: cfg.payment_esewa_id })}
+        ${field({ label: "eSewa PAN number", name: "payment_esewa_pan", value: cfg.payment_esewa_pan, help: "Shown under the eSewa QR code on the pay page." })}
         ${field({ label: "Khalti ID", name: "payment_khalti_id", value: cfg.payment_khalti_id })}
         ${field({ label: "Bank name", name: "payment_bank_name", value: cfg.payment_bank_name })}
         ${field({ label: "Bank account name", name: "payment_bank_account_name", value: cfg.payment_bank_account_name })}
