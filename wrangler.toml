@@ -1,4 +1,5 @@
 name = "ists-sos"
+account_id = "68bc07c376290d2458577c577233ae8c"
 pages_build_output_dir = "out"
 compatibility_date = "2026-08-01"
 compatibility_flags = ["nodejs_compat"]
@@ -31,4 +32,6 @@ bucket_name = "catalyst-uploads"
 # API Tokens), then add it as CLOUDFLARE_API_TOKEN in the Pages project's
 # Settings > Environment variables — same place as GMAIL_ADDRESS above,
 # type Secret. That panel's variables are available during the build step
-# (where this runs), not just to deployed Functions.
+# (where this runs), not just to deployed Functions. The account_id above
+# means you don't also need to set CLOUDFLARE_ACCOUNT_ID — wrangler reads
+# it straight from this file.
