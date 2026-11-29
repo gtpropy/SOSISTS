@@ -74,9 +74,20 @@ function main() {
     console.log(`[migrate] Applying ${file}...`);
     const exec = run(["--file", path.join(MIGRATIONS_DIR, file)]);
     if (exec.status !== 0) {
-      console.error(`[migrate] FAILED applying ${file} — stopping here; later migrations skipped this build.`);
-      if (exec.stderr) console.error(exec.stderr);
-      return;
+      // Several migrations were run by hand against the live DB before this
+      // script existed, so the fresh _migrations table doesn't know about
+      // them yet. Re-running one now fails because its effect is already
+      // there (not because anything is actually wrong) — treat that as
+      // already-applied and keep going instead of blocking every later
+      // migration behind it.
+      const alreadyApplied = /duplicate column name|already exists/i.test(exec.stderr || "");
+      if (alreadyApplied) {
+        console.warn(`[migrate] ${file} looks already applied by hand — marking it done and continuing.`);
+      } else {
+        console.error(`[migrate] FAILED applying ${file} — stopping here; later migrations skipped this build.`);
+        if (exec.stderr) console.error(exec.stderr);
+        return;
+      }
     }
     const record = run(["--command", `INSERT INTO _migrations (name) VALUES ('${file.replace(/'/g, "''")}')`]);
     if (record.status !== 0) {
