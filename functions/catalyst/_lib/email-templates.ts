@@ -13,7 +13,7 @@ export function paymentVerifiedEmail(opts: { name: string; regNo: string; teamNa
       <table role="presentation" width="100%" style="max-width:480px;background:#fffdf7;border:1.5px solid #ddd0ad;border-radius:14px;overflow:hidden;">
         <tr><td style="background:#1d2436;padding:24px 28px;">
           <span style="font-family:Georgia,serif;font-size:1.6rem;font-weight:700;color:#ffffff;">CATALYST<span style="color:#f3c777;">.</span></span>
-          <div style="color:#8b8fa3;font-size:0.8rem;margin-top:4px;">by ISTSOS &middot; Supported by BPC</div>
+          <div style="color:#8b8fa3;font-size:0.8rem;margin-top:4px;">by ISTSSOS &middot; Supported by BPC</div>
         </td></tr>
         <tr><td style="padding:32px 28px 8px;">
           <div style="display:inline-block;background:#e4f3e8;color:#2f7d4f;font-weight:700;font-size:0.75rem;letter-spacing:0.03em;text-transform:uppercase;padding:5px 14px;border-radius:999px;">Payment verified</div>

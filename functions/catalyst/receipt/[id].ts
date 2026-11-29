@@ -40,7 +40,7 @@ export const onRequestGet: PagesFunction<Env, "id"> = async ({ request, env, par
         <tr><td>Amount</td><td>${esc(cfg.fee_currency)} ${esc(payment.amount)}</td></tr>
         <tr><td>Method</td><td>${esc(payment.method)}</td></tr>
         <tr><td>Date</td><td>${esc(new Date(payment.verified_at ?? payment.created_at).toLocaleString())}</td></tr>
-        <tr><td>Paid to</td><td><strong>ISTSOS</strong></td></tr>
+        <tr><td>Paid to</td><td><strong>ISTSSOS</strong></td></tr>
       </table>
     </div>
     <button class="cat-btn cat-btn-ghost cat-btn-block no-print" onclick="window.print()">Print / save as PDF</button>
