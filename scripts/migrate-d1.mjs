@@ -19,9 +19,17 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DB = "catalyst-db";
 const MIGRATIONS_DIR = path.join(__dirname, "..", "functions", "catalyst", "_migrations");
+// Not a secret — Cloudflare account IDs are public-ish identifiers. This
+// can't live in wrangler.toml instead: Pages' config schema rejects a
+// top-level "account_id" key there (that field is Workers-only), so a
+// narrowly-scoped API token that can't list accounts needs it here.
+const ACCOUNT_ID = "68bc07c376290d2458577c577233ae8c";
 
 function run(args) {
-  return spawnSync("npx", ["wrangler", "d1", "execute", DB, "--remote", ...args], { encoding: "utf8" });
+  return spawnSync("npx", ["wrangler", "d1", "execute", DB, "--remote", ...args], {
+    encoding: "utf8",
+    env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: process.env.CLOUDFLARE_ACCOUNT_ID || ACCOUNT_ID },
+  });
 }
 
 function main() {
