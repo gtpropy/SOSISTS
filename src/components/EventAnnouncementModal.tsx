@@ -1,19 +1,30 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Sparkles, ArrowRight, ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
 import { useSound } from "@/components/SoundProvider";
 import { useJourneyMode } from "@/components/JourneyModeProvider";
-import { roboWorkshop } from "@/lib/data";
 
 // Bump this key whenever the promoted event/content changes, so returning
 // visitors who dismissed a previous announcement still see the new one.
-const SEEN_KEY = "robotoshop-announcement-seen";
+const SEEN_KEY = "catalyst-announcement-seen";
 
-/** Announces whatever the current event is (currently RobotoShop). Swap the
- * `roboWorkshop` import/content below when a new event takes over. */
+// CATALYST lives at /catalyst (Cloudflare Pages Functions, outside the
+// Next.js app), not in site.json — so its announcement copy is kept here
+// rather than forced into the unrelated `roboWorkshop` data shape.
+const event = {
+  status: "Interschool Hackathon",
+  title: "ISTS CATALYST",
+  hook: "Teams of up to 4 build for a 14-hour sprint, then show it off at a public showcase with judges and NPR 40,000 in prizes.",
+  dates: "Dec 12–13, 2026",
+  venue: "SOS HGS School Gandaki, Pokhara",
+  registerUrl: "/catalyst/signup",
+  detailsUrl: "/catalyst",
+};
+
+/** Announces whatever the current event is (currently ISTS CATALYST). Swap
+ * the `event` object above when a new event takes over. */
 export function EventAnnouncementModal() {
   const [open, setOpen] = useState(false);
   const { play } = useSound();
@@ -55,9 +66,6 @@ export function EventAnnouncementModal() {
     };
   }, [open]);
 
-  const dates = roboWorkshop.quickFacts.find((f) => f.label === "Dates")?.value;
-  const venue = roboWorkshop.quickFacts.find((f) => f.label === "Venue")?.value;
-
   return (
     <AnimatePresence>
       {open && (
@@ -69,7 +77,7 @@ export function EventAnnouncementModal() {
           className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/40 p-5 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-label={`${roboWorkshop.title} announcement`}
+          aria-label={`${event.title} announcement`}
           onClick={() => setOpen(false)}
         >
           <motion.div
@@ -91,32 +99,26 @@ export function EventAnnouncementModal() {
             </button>
 
             <span className="relative inline-flex items-center gap-1.5 rounded-full bg-lime/15 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wide text-lime">
-              <Sparkles size={12} /> {roboWorkshop.status}
+              <Sparkles size={12} /> {event.status}
             </span>
 
             <h2 className="relative mt-4 font-display text-xl font-bold leading-snug text-foreground sm:text-2xl">
-              We&apos;re running {roboWorkshop.title}
+              We&apos;re running {event.title}
             </h2>
-            <p className="relative mt-2.5 text-sm leading-relaxed text-muted">{roboWorkshop.hook}</p>
+            <p className="relative mt-2.5 text-sm leading-relaxed text-muted">{event.hook}</p>
 
             <div className="relative mt-4 flex flex-wrap gap-2">
-              {dates && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background-alt px-3 py-1 font-mono text-[11px] text-muted">
-                  <CalendarDays size={11} /> {dates}
-                </span>
-              )}
-              {venue && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background-alt px-3 py-1 font-mono text-[11px] text-muted">
-                  <MapPin size={11} /> {venue}
-                </span>
-              )}
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background-alt px-3 py-1 font-mono text-[11px] text-muted">
+                <CalendarDays size={11} /> {event.dates}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background-alt px-3 py-1 font-mono text-[11px] text-muted">
+                <MapPin size={11} /> {event.venue}
+              </span>
             </div>
 
             <div className="relative mt-6 flex items-center gap-3">
               <a
-                href={roboWorkshop.registration.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={event.registerUrl}
                 onClick={() => {
                   play("click");
                   setOpen(false);
@@ -126,8 +128,8 @@ export function EventAnnouncementModal() {
                 Register Now
                 <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
-              <Link
-                href={`/${roboWorkshop.slug}`}
+              <a
+                href={event.detailsUrl}
                 onClick={() => {
                   play("click");
                   setOpen(false);
@@ -136,7 +138,7 @@ export function EventAnnouncementModal() {
               >
                 Details
                 <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
-              </Link>
+              </a>
             </div>
           </motion.div>
         </motion.div>
