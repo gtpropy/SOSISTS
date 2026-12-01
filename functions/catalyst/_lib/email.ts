@@ -1,5 +1,4 @@
 import { connect } from "cloudflare:sockets";
-import type { Env } from "./env";
 
 export interface EmailMessage {
   to: string;
@@ -55,13 +54,12 @@ function buildMimeMessage(from: string, msg: EmailMessage): string {
  * socket — Cloudflare Pages Functions have no SMTP library available, and
  * this avoids needing a separate third-party email service account.
  *
- * No-ops silently if GMAIL_ADDRESS/GMAIL_APP_PASSWORD aren't configured yet
- * (set via `wrangler pages secret put`), so the rest of the app works fine
- * before an organizer sets up email.
+ * No-ops silently if `creds` is incomplete (an organizer hasn't set the
+ * Gmail address/app password in /catalyst/admin/config yet), so the rest
+ * of the app works fine before email is set up.
  */
-export async function sendEmail(env: Env, msg: EmailMessage): Promise<void> {
-  const user = env.GMAIL_ADDRESS;
-  const pass = env.GMAIL_APP_PASSWORD;
+export async function sendEmail(creds: { user: string; pass: string }, msg: EmailMessage): Promise<void> {
+  const { user, pass } = creds;
   if (!user || !pass) return;
 
   const socket = connect({ hostname: "smtp.gmail.com", port: 465 }, { secureTransport: "on" });

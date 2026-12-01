@@ -21,6 +21,8 @@ export interface CatalystConfig {
   payment_bank_account_name: string;
   payment_bank_account_number: string;
   refund_policy_text: string;
+  gmail_address: string;
+  gmail_app_password: string;
 }
 
 const NUMERIC_KEYS = new Set(["participant_cap", "fee_amount"]);

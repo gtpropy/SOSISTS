@@ -1,10 +1,17 @@
 import type { D1Database, Env } from "./env";
+import { getConfig } from "./config";
 import { sendEmail } from "./email";
 import { paymentVerifiedEmail } from "./email-templates";
 
 /** Fire-and-forget: a misconfigured or failing email should never break an
  * admin action that already succeeded in the database. */
 export async function notifyPaymentVerified(env: Env, db: D1Database, participantId: number, origin: string): Promise<void> {
+  const cfg = await getConfig(db);
+  const creds = {
+    user: cfg.gmail_address || env.GMAIL_ADDRESS || "",
+    pass: cfg.gmail_app_password || env.GMAIL_APP_PASSWORD || "",
+  };
+
   const participant = await db
     .prepare(
       `SELECT p.name, p.email, p.reg_no, t.name as team_name
@@ -24,7 +31,7 @@ export async function notifyPaymentVerified(env: Env, db: D1Database, participan
   });
 
   try {
-    await sendEmail(env, { to: participant.email, toName: participant.name, subject: "You're confirmed for CATALYST!", html, text });
+    await sendEmail(creds, { to: participant.email, toName: participant.name, subject: "You're confirmed for CATALYST!", html, text });
   } catch {
     // Email is best-effort — the payment is already verified either way.
   }

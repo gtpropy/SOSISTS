@@ -18,7 +18,10 @@ bucket_name = "catalyst-uploads"
 #   wrangler pages secret put UPLOAD_SIGNING_SECRET
 # Generate each with: openssl rand -hex 32
 #
-# Optional — "you're confirmed" emails no-op silently until both are set:
+# Optional — "you're confirmed" emails no-op silently until set. Easiest way:
+# set the Gmail address + app password from /catalyst/admin/config itself
+# (stored in D1, not here). GMAIL_ADDRESS/GMAIL_APP_PASSWORD secrets below
+# still work too, as a fallback the DB-stored values take priority over:
 #   wrangler pages secret put GMAIL_ADDRESS
 #   wrangler pages secret put GMAIL_APP_PASSWORD
 # Use a Gmail app password (myaccount.google.com/apppasswords), not your real password.
