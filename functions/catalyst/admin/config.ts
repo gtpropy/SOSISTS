@@ -5,7 +5,9 @@ import { adminPage, banner, button, esc, field, htmlResponse, statusPill } from 
 import { getConfig, setConfigValue } from "../_lib/config";
 import { logAction } from "../_lib/audit";
 import { sendEmail } from "../_lib/email";
-import { paymentVerifiedEmail } from "../_lib/email-templates";
+import { paymentVerifiedEmail, TICKET_QR_CID } from "../_lib/email-templates";
+import { buildTicketPdf } from "../_lib/ticket-pdf";
+import QRCode from "qrcode";
 
 interface StaffRow {
   id: number;
@@ -235,15 +237,33 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, data }) 
       );
     }
 
+    const mockVerifyCode = "TEST01";
     const { html, text } = paymentVerifiedEmail({
       name: "Test Participant",
       regNo: "CAT-TEST",
       teamName: "Sample Team",
       ticketUrl: `${new URL(request.url).origin}/catalyst/dashboard/ticket`,
     });
+    const qrSvg = await QRCode.toString(`CAT-TEST:${mockVerifyCode}`, { type: "svg", margin: 1, width: 240 });
+    const pdfBytes = await buildTicketPdf({
+      name: "Test Participant",
+      school: "SOS Hermann Gmeiner Secondary School Gandaki",
+      className: "11",
+      teamName: "Sample Team",
+      regNo: "CAT-TEST",
+      verifyCode: mockVerifyCode,
+    });
 
     try {
-      await sendEmail(creds, { to: parsed.data, toName: "Test Participant", subject: "You're confirmed for CATALYST!", html, text });
+      await sendEmail(creds, {
+        to: parsed.data,
+        toName: "Test Participant",
+        subject: "You're confirmed for CATALYST!",
+        html,
+        text,
+        inlineImages: [{ cid: TICKET_QR_CID, contentType: "image/svg+xml", data: new TextEncoder().encode(qrSvg) }],
+        attachments: [{ filename: "ticket.pdf", contentType: "application/pdf", data: pdfBytes }],
+      });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       return Response.redirect(
