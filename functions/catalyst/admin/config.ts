@@ -1,8 +1,11 @@
+import { z } from "zod";
 import type { Env, PagesFunction } from "../_lib/env";
 import { type AdminSession, hashSecret, isSameOrigin } from "../_lib/auth";
 import { adminPage, banner, button, esc, field, htmlResponse, statusPill } from "../_lib/html";
 import { getConfig, setConfigValue } from "../_lib/config";
 import { logAction } from "../_lib/audit";
+import { sendEmail } from "../_lib/email";
+import { paymentVerifiedEmail } from "../_lib/email-templates";
 
 interface StaffRow {
   id: number;
@@ -33,7 +36,9 @@ const EDITABLE_KEYS = [
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env, data }) => {
   const cfg = await getConfig(env.CATALYST_DB);
-  const notice = new URL(request.url).searchParams.get("notice");
+  const url = new URL(request.url);
+  const notice = url.searchParams.get("notice");
+  const noticeKind = url.searchParams.get("notice_kind") === "bad" ? "bad" : "good";
   const self = data.admin as AdminSession;
 
   const { results: staff } = await env.CATALYST_DB
@@ -42,7 +47,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, data }) =
 
   const body = `
     <h1>Config</h1>
-    ${banner(notice, "good")}
+    ${banner(notice, noticeKind)}
     <div class="card">
       <h3>Staff accounts</h3>
       <p class="cat-muted">Create a login for a volunteer (scanner + badges only) or another organizer (full admin). They can log in at <code>/catalyst/admin/login</code>.</p>
@@ -138,6 +143,15 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, data }) =
         ${button("Save email settings", { type: "submit" })}
       </div>
     </form>
+
+    <div class="card">
+      <form method="post" action="/catalyst/admin/config" class="cat-row" style="align-items:flex-end">
+        <input type="hidden" name="action" value="send_test_email" />
+        ${field({ label: "Send a test email to", name: "test_email", type: "email", placeholder: "you@example.com", required: true })}
+        ${button("Send test email", { type: "submit", variant: "ghost" })}
+      </form>
+      <p class="cat-muted" style="margin-top:8px">Sends the exact "you're confirmed" email a participant gets when their payment is verified (with made-up name/Reg.No), so you can check it actually arrives.</p>
+    </div>
   `;
 
   return htmlResponse(adminPage({ title: "Config — CATALYST Admin", body, path: new URL(request.url).pathname, role: self.role }));
@@ -195,6 +209,54 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, data }) 
 
     await logAction(env.CATALYST_DB, admin.adminId, "update_config", undefined, "email settings");
     return Response.redirect(new URL("/catalyst/admin/config?notice=Email settings saved.", request.url).toString(), 303);
+  }
+
+  if (action === "send_test_email") {
+    const parsed = z.string().trim().toLowerCase().email().safeParse(form.get("test_email"));
+    if (!parsed.success) {
+      return Response.redirect(
+        new URL(`/catalyst/admin/config?notice=${encodeURIComponent("Enter a valid email address.")}&notice_kind=bad`, request.url).toString(),
+        303,
+      );
+    }
+
+    const cfg = await getConfig(env.CATALYST_DB);
+    const creds = {
+      user: cfg.gmail_address || env.GMAIL_ADDRESS || "",
+      pass: cfg.gmail_app_password || env.GMAIL_APP_PASSWORD || "",
+    };
+    if (!creds.user || !creds.pass) {
+      return Response.redirect(
+        new URL(
+          `/catalyst/admin/config?notice=${encodeURIComponent("Set and save the Gmail address + app password above first.")}&notice_kind=bad`,
+          request.url,
+        ).toString(),
+        303,
+      );
+    }
+
+    const { html, text } = paymentVerifiedEmail({
+      name: "Test Participant",
+      regNo: "CAT-TEST",
+      teamName: "Sample Team",
+      ticketUrl: `${new URL(request.url).origin}/catalyst/dashboard/ticket`,
+    });
+
+    try {
+      await sendEmail(creds, { to: parsed.data, toName: "Test Participant", subject: "You're confirmed for CATALYST!", html, text });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      return Response.redirect(
+        new URL(`/catalyst/admin/config?notice=${encodeURIComponent(`Test email failed: ${message}`)}&notice_kind=bad`, request.url).toString(),
+        303,
+      );
+    }
+
+    await logAction(env.CATALYST_DB, admin.adminId, "send_test_email", undefined, `to=${parsed.data}`);
+    return Response.redirect(
+      new URL(`/catalyst/admin/config?notice=${encodeURIComponent(`Test email sent to ${parsed.data} — check inbox and spam.`)}`, request.url).toString(),
+      303,
+    );
   }
 
   if (action === "remove_staff") {
