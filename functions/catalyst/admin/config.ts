@@ -1,6 +1,6 @@
 import type { Env, PagesFunction } from "../_lib/env";
 import { type AdminSession, hashSecret, isSameOrigin } from "../_lib/auth";
-import { adminPage, banner, button, esc, field, htmlResponse } from "../_lib/html";
+import { adminPage, banner, button, esc, field, htmlResponse, statusPill } from "../_lib/html";
 import { getConfig, setConfigValue } from "../_lib/config";
 import { logAction } from "../_lib/audit";
 
@@ -122,13 +122,22 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, data }) =
       ${button("Save config", { type: "submit" })}
     </form>
 
-    <div class="card">
-      <h3>Email notifications</h3>
-      <p class="cat-muted">Participants get a "you're confirmed" email when their payment is verified. This isn't set up yet — nothing breaks without it, emails just won't send until you run:</p>
-      <pre style="background:var(--paper);border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:0.82rem;overflow-x:auto">wrangler pages secret put GMAIL_ADDRESS
-wrangler pages secret put GMAIL_APP_PASSWORD</pre>
-      <p class="cat-muted">Use a Gmail address and an <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">app password</a> (not your regular Gmail password) — these are secrets, so they're set via the command line, never stored here.</p>
-    </div>
+    <form method="post" action="/catalyst/admin/config">
+      <input type="hidden" name="action" value="save_email" />
+      <div class="card">
+        <h3>Email notifications ${statusPill(cfg.gmail_address && cfg.gmail_app_password ? "Configured" : "Not set up", cfg.gmail_address && cfg.gmail_app_password ? "good" : "warn")}</h3>
+        <p class="cat-muted">Participants get a "you're confirmed" email when their payment is verified. Nothing breaks without this — emails just won't send until both fields below are filled in.</p>
+        ${field({ label: "Gmail address", name: "gmail_address", type: "email", value: cfg.gmail_address, placeholder: "ists.catalyst@gmail.com" })}
+        ${field({
+          label: "Gmail app password",
+          name: "gmail_app_password",
+          type: "password",
+          placeholder: cfg.gmail_app_password ? "Leave blank to keep the current password" : "16-character app password",
+          help: `Generate one at myaccount.google.com/apppasswords — not your regular Gmail password. ${cfg.gmail_app_password ? "Leave blank to keep the one already saved." : ""}`,
+        })}
+        ${button("Save email settings", { type: "submit" })}
+      </div>
+    </form>
   `;
 
   return htmlResponse(adminPage({ title: "Config — CATALYST Admin", body, path: new URL(request.url).pathname, role: self.role }));
@@ -170,6 +179,22 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, data }) 
       .run();
     await logAction(env.CATALYST_DB, admin.adminId, "create_staff", `admin:${inserted.meta.last_row_id}`, `username=${username} role=${role}`);
     return Response.redirect(new URL("/catalyst/admin/config?notice=Staff account created.", request.url).toString(), 303);
+  }
+
+  if (action === "save_email") {
+    const gmailAddress = String(form.get("gmail_address") ?? "").trim();
+    const gmailAppPassword = String(form.get("gmail_app_password") ?? "").replace(/\s+/g, "");
+
+    await setConfigValue(env.CATALYST_DB, "gmail_address", gmailAddress);
+    // Blank means "leave the saved password alone" — the field is never
+    // pre-filled with the real value, so an empty submit can't mean
+    // "clear it" the way it does for the plain-text address above.
+    if (gmailAppPassword) {
+      await setConfigValue(env.CATALYST_DB, "gmail_app_password", gmailAppPassword);
+    }
+
+    await logAction(env.CATALYST_DB, admin.adminId, "update_config", undefined, "email settings");
+    return Response.redirect(new URL("/catalyst/admin/config?notice=Email settings saved.", request.url).toString(), 303);
   }
 
   if (action === "remove_staff") {
