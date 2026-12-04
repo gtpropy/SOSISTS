@@ -1,5 +1,9 @@
 import { esc } from "./html";
 
+/** Content-ID the QR code is embedded under — referenced from the HTML via
+ * <img src="cid:...">, and must match the InlineImage.cid the caller sends. */
+export const TICKET_QR_CID = "ticket-qr";
+
 /** Email clients strip <style> blocks unreliably, so every rule here is
  * inlined. Table-based layout for Outlook compatibility. */
 export function paymentVerifiedEmail(opts: { name: string; regNo: string; teamName: string | null; ticketUrl: string }) {
@@ -25,14 +29,15 @@ export function paymentVerifiedEmail(opts: { name: string; regNo: string; teamNa
             <tr><td style="padding:18px 20px;text-align:center;">
               <div style="color:#9c6b14;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">Your Reg.No</div>
               <div style="font-family:Georgia,serif;font-size:2.2rem;font-weight:700;color:#c97a1a;letter-spacing:0.04em;margin-top:4px;">${esc(opts.regNo)}</div>
+              <img src="cid:${TICKET_QR_CID}" width="180" height="180" alt="Ticket QR code" style="margin-top:14px;width:180px;height:180px;background:#ffffff;border-radius:8px;padding:8px;border:1px solid #ecd9a8;" />
             </td></tr>
           </table>
         </td></tr>
         <tr><td style="padding:24px 28px 32px;text-align:center;">
-          <a href="${esc(opts.ticketUrl)}" style="display:inline-block;background:#1d2436;color:#ffffff;font-weight:600;font-size:1rem;padding:14px 32px;border-radius:999px;text-decoration:none;">View your ticket &amp; QR code</a>
+          <a href="${esc(opts.ticketUrl)}" style="display:inline-block;background:#1d2436;color:#ffffff;font-weight:600;font-size:1rem;padding:14px 32px;border-radius:999px;text-decoration:none;">View your ticket online</a>
         </td></tr>
         <tr><td style="padding:0 28px 28px;">
-          <p style="color:#8b8fa3;font-size:0.82rem;line-height:1.5;margin:0;">Bring this ticket (printed, or just a screenshot on your phone) to check in on event day. See you there!</p>
+          <p style="color:#8b8fa3;font-size:0.82rem;line-height:1.5;margin:0;">Your ticket is also attached as a PDF. Bring it printed, as a screenshot, or straight from your phone's email app to check in on event day. See you there!</p>
         </td></tr>
         <tr><td style="background:#faf6ec;padding:18px 28px;border-top:1.5px solid #ddd0ad;">
           <p style="color:#8b8fa3;font-size:0.76rem;margin:0;text-align:center;">ISTS CATALYST &middot; SOS Hermann Gmeiner Secondary School Gandaki, Pokhara</p>
@@ -43,7 +48,7 @@ export function paymentVerifiedEmail(opts: { name: string; regNo: string; teamNa
 </body>
 </html>`;
 
-  const text = `You're confirmed, ${opts.name.split(" ")[0]}!\n\nYour payment for ISTS CATALYST has been verified.${opts.teamName ? ` Team: ${opts.teamName}.` : " You're registered as a solo participant."}\n\nYour Reg.No: ${opts.regNo}\n\nView your ticket: ${opts.ticketUrl}\n\nBring this ticket (printed or as a screenshot) to check in on event day.\n\nISTS CATALYST · SOS Hermann Gmeiner Secondary School Gandaki, Pokhara`;
+  const text = `You're confirmed, ${opts.name.split(" ")[0]}!\n\nYour payment for ISTS CATALYST has been verified.${opts.teamName ? ` Team: ${opts.teamName}.` : " You're registered as a solo participant."}\n\nYour Reg.No: ${opts.regNo}\n\nView your ticket: ${opts.ticketUrl}\n\nYour ticket is also attached as a PDF. Bring it printed, as a screenshot, or from your phone to check in on event day.\n\nISTS CATALYST · SOS Hermann Gmeiner Secondary School Gandaki, Pokhara`;
 
   return { html, text };
 }

@@ -8,6 +8,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (session) return Response.redirect(new URL("/catalyst/dashboard", request.url).toString(), 303);
 
   const cfg = await getConfig(env.CATALYST_DB);
+  const mapQuery = encodeURIComponent("SOS Hermann Gmeiner Secondary School Gandaki, Pokhara, Nepal");
 
   const body = `
     <div class="card" style="text-align:center">
@@ -37,6 +38,23 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       <h3>Who can join</h3>
       <p>Class 9, 10, 11, 12 and gap-year students from Pokhara Metropolitan City. Teams of 1&ndash;4 — solo is welcome.</p>
       <p class="cat-muted">Organized by ISTSSOS at SOS Hermann Gmeiner Secondary School Gandaki, Pokhara. Supported by BPC.</p>
+    </div>
+
+    <div class="card">
+      <h3>Venue</h3>
+      <p><strong>SOS Hermann Gmeiner Secondary School Gandaki</strong><br />Pokhara Metropolitan City, Nepal</p>
+      <div style="margin:12px 0;border-radius:10px;overflow:hidden;border:1px solid var(--border)">
+        <iframe
+          src="https://www.google.com/maps?q=${mapQuery}&output=embed"
+          width="100%"
+          height="220"
+          style="border:0;display:block"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Map to SOS Hermann Gmeiner Secondary School Gandaki"
+        ></iframe>
+      </div>
+      <p style="text-align:center"><a href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" rel="noopener noreferrer">📍 Open in Google Maps</a></p>
     </div>
 
     <p style="text-align:center"><a href="/catalyst/rules">Read the full Rules &amp; Conditions &rarr;</a></p>
