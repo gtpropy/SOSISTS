@@ -10,7 +10,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request }) => {
   const body = `
     <h1>Rules &amp; Conditions</h1>
     ${gated ? `<div class="cat-banner cat-banner-warn">Read through this once before you register — you'll be able to continue at the bottom.</div>` : ""}
-    <p class="cat-muted">These rules apply to every participant of ISTS CATALYST, the first interschool hackathon in Pokhara (Sat 12 Dec build day, Sun 13 Dec showcase), organised by ISTSSOS at SOS Hermann Gmeiner Secondary School Gandaki and supported by Business Promotion Center (BPC).</p>
+    <p class="cat-muted">These rules apply to every participant of ISTS CATALYST, the first interschool hackathon in Pokhara (Sat 19 Dec build day, Sun 20 Dec showcase), organised by ISTSSOS at SOS Hermann Gmeiner Secondary School Gandaki and supported by Business Promotion Center (BPC).</p>
 
     <div class="card">
       <h3>1. Eligibility, teams and registration</h3>
@@ -31,7 +31,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request }) => {
       <p>Day 1 is a 14-hour build sprint (08:00–22:00); Day 2 is the public showcase. Participants go home each night, so no overnight stay.</p>
       <div class="cat-table-wrap">
         <table class="cat-table">
-          <tr><th>Time</th><th>Day 1, Sat 12 Dec</th><th>Food</th></tr>
+          <tr><th>Time</th><th>Day 1, Sat 19 Dec</th><th>Food</th></tr>
           <tr><td>07:30</td><td>Reporting, ID check, seating</td><td></td></tr>
           <tr><td>08:00</td><td>Opening and rules briefing, sprint starts</td><td></td></tr>
           <tr><td>13:00</td><td>Lunch served: collect it and eat at your table (13:00–14:00)</td><td>Lunch</td></tr>
@@ -43,7 +43,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request }) => {
       </div>
       <div class="cat-table-wrap" style="margin-top:14px">
         <table class="cat-table">
-          <tr><th>Time</th><th>Day 2, Sun 13 Dec</th><th>Food</th></tr>
+          <tr><th>Time</th><th>Day 2, Sun 20 Dec</th><th>Food</th></tr>
           <tr><td>09:00</td><td>Teams set up stalls and demos</td><td></td></tr>
           <tr><td>10:00</td><td>Public showcase opens</td><td></td></tr>
           <tr><td>10:30–14:00</td><td>Judging rounds, 4 judges, live Q&amp;A</td><td></td></tr>
