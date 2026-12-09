@@ -134,13 +134,37 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const verifyCode = await generateVerifyCode(env.CATALYST_DB);
   const pinHash = await hashSecret(data.pin);
 
-  const insert = await env.CATALYST_DB
-    .prepare(
-      `INSERT INTO participants (reg_no, verify_code, name, phone, school, class, pin_hash)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`,
-    )
-    .bind(regNo, verifyCode, data.name, data.phone, data.school, data.class, pinHash)
-    .run();
+  let insert;
+  try {
+    insert = await env.CATALYST_DB
+      .prepare(
+        `INSERT INTO participants (reg_no, verify_code, name, phone, school, class, pin_hash)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`,
+      )
+      .bind(regNo, verifyCode, data.name, data.phone, data.school, data.class, pinHash)
+      .run();
+  } catch (err) {
+    // The pre-check above only looks at non-removed rows, but `phone` has a
+    // table-wide UNIQUE constraint — a removed participant's old number, or
+    // a double-submitted signup racing its own pre-check, both land here
+    // rather than in the check above. Show the same friendly message
+    // instead of a raw D1 exception taking down the whole request.
+    const message = err instanceof Error ? err.message : String(err);
+    if (message.includes("UNIQUE constraint failed") && message.includes("participants.phone")) {
+      return htmlResponse(
+        page({
+          title: "Register — CATALYST",
+          body: renderForm({
+            error: "That phone number is already registered. Log in instead.",
+            invite,
+            values: raw,
+          }),
+        }),
+        { status: 400 },
+      );
+    }
+    throw err;
+  }
 
   const participantId = insert.meta.last_row_id;
   if (!participantId) return new Response("Could not create account. Please try again.", { status: 500 });
