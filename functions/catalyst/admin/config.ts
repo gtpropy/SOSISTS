@@ -244,17 +244,17 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, data }) 
       teamName: "Sample Team",
       ticketUrl: `${new URL(request.url).origin}/catalyst/dashboard/ticket`,
     });
-    const qrSvg = await QRCode.toString(`CAT-TEST:${mockVerifyCode}`, { type: "svg", margin: 1, width: 240 });
-    const pdfBytes = await buildTicketPdf({
-      name: "Test Participant",
-      school: "SOS Hermann Gmeiner Secondary School Gandaki",
-      className: "11",
-      teamName: "Sample Team",
-      regNo: "CAT-TEST",
-      verifyCode: mockVerifyCode,
-    });
 
     try {
+      const qrSvg = await QRCode.toString(`CAT-TEST:${mockVerifyCode}`, { type: "svg", margin: 1, width: 240 });
+      const pdfBytes = await buildTicketPdf({
+        name: "Test Participant",
+        school: "SOS Hermann Gmeiner Secondary School Gandaki",
+        className: "11",
+        teamName: "Sample Team",
+        regNo: "CAT-TEST",
+        verifyCode: mockVerifyCode,
+      });
       await sendEmail(creds, {
         to: parsed.data,
         toName: "Test Participant",

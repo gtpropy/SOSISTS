@@ -34,32 +34,38 @@ export async function notifyPaymentVerified(env: Env, db: D1Database, participan
 
   if (!participant?.email) return;
 
-  // Accounts created before verification codes existed won't have one yet.
-  let verifyCode = participant.verify_code;
-  if (!verifyCode) {
-    verifyCode = await generateVerifyCode(db);
-    await db.prepare("UPDATE participants SET verify_code = ?1 WHERE id = ?2").bind(verifyCode, participantId).run();
-  }
-
-  const { html, text } = paymentVerifiedEmail({
-    name: participant.name,
-    regNo: participant.reg_no,
-    teamName: participant.team_name,
-    ticketUrl: `${origin}/catalyst/dashboard/ticket`,
-  });
-
-  const qrPayload = `${participant.reg_no}:${verifyCode}`;
-  const qrSvg = await QRCode.toString(qrPayload, { type: "svg", margin: 1, width: 240 });
-  const pdfBytes = await buildTicketPdf({
-    name: participant.name,
-    school: participant.school,
-    className: participant.class,
-    teamName: participant.team_name,
-    regNo: participant.reg_no,
-    verifyCode,
-  });
-
+  // Everything below is best-effort: building the QR/PDF or sending the
+  // email must never throw back into the admin action that already
+  // succeeded in the database (this previously crashed the whole request
+  // — "Worker threw exception" — for any participant whose name/school/team
+  // name wasn't plain ASCII, since pdf-lib's standard fonts can't encode
+  // that and threw outside of any try/catch).
   try {
+    // Accounts created before verification codes existed won't have one yet.
+    let verifyCode = participant.verify_code;
+    if (!verifyCode) {
+      verifyCode = await generateVerifyCode(db);
+      await db.prepare("UPDATE participants SET verify_code = ?1 WHERE id = ?2").bind(verifyCode, participantId).run();
+    }
+
+    const { html, text } = paymentVerifiedEmail({
+      name: participant.name,
+      regNo: participant.reg_no,
+      teamName: participant.team_name,
+      ticketUrl: `${origin}/catalyst/dashboard/ticket`,
+    });
+
+    const qrPayload = `${participant.reg_no}:${verifyCode}`;
+    const qrSvg = await QRCode.toString(qrPayload, { type: "svg", margin: 1, width: 240 });
+    const pdfBytes = await buildTicketPdf({
+      name: participant.name,
+      school: participant.school,
+      className: participant.class,
+      teamName: participant.team_name,
+      regNo: participant.reg_no,
+      verifyCode,
+    });
+
     await sendEmail(creds, {
       to: participant.email,
       toName: participant.name,

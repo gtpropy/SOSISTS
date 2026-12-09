@@ -18,6 +18,23 @@ const PAGE_WIDTH = 340;
 const MARGIN = 24;
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
 
+/**
+ * pdf-lib's standard fonts only support WinAnsi (Windows-1252) — anything
+ * outside printable ASCII (Devanagari, emoji, smart quotes from phone
+ * autocorrect, etc.) makes drawText/widthOfTextAtSize throw. Participant
+ * names/schools/team names are free-text from a signup form, so this can't
+ * be assumed away; strip to a safe subset instead of ever crashing the
+ * caller (buildTicketPdf must never throw — it runs inline in a "confirm
+ * payment" admin action, not somewhere a failure is safe to propagate).
+ */
+function toPdfSafeText(text: string, fallback: string): string {
+  const safe = text
+    .replace(/[^\x20-\x7E]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return safe || fallback;
+}
+
 function wrapText(text: string, font: PDFFont, size: number, maxWidth: number): string[] {
   const words = text.split(/\s+/).filter(Boolean);
   const lines: string[] = [];
@@ -49,10 +66,15 @@ export async function buildTicketPdf(opts: TicketPdfInput): Promise<Uint8Array> 
   const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
   const regular = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
+  const name = toPdfSafeText(opts.name, "Participant");
+  const school = toPdfSafeText(opts.school, "");
+  const className = toPdfSafeText(opts.className, "");
+  const teamName = opts.teamName ? toPdfSafeText(opts.teamName, "Solo participant") : "Solo participant";
+
   const qrBoxSize = CONTENT_WIDTH;
-  const schoolLines = wrapText(`${opts.school} · Class ${opts.className}`, regular, 10, CONTENT_WIDTH);
-  const nameLines = wrapText(opts.name, bold, 14, CONTENT_WIDTH);
-  const teamLines = wrapText(`Team: ${opts.teamName ?? "Solo participant"}`, regular, 10, CONTENT_WIDTH);
+  const schoolLines = wrapText(school ? `${school} · Class ${className}` : `Class ${className}`, regular, 10, CONTENT_WIDTH);
+  const nameLines = wrapText(name, bold, 14, CONTENT_WIDTH);
+  const teamLines = wrapText(`Team: ${teamName}`, regular, 10, CONTENT_WIDTH);
 
   const pageHeight =
     60 + // header
