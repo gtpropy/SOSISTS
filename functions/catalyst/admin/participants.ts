@@ -11,6 +11,7 @@ interface Row {
   reg_no: string;
   name: string;
   phone: string;
+  email: string | null;
   school: string;
   class: string;
   team_name: string | null;
@@ -32,12 +33,12 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, data }) =
 
   const { results } = await env.CATALYST_DB
     .prepare(
-      `SELECT p.id, p.reg_no, p.name, p.phone, p.school, p.class, t.name as team_name, p.solo_mode, p.pin_reset_requested,
+      `SELECT p.id, p.reg_no, p.name, p.phone, p.email, p.school, p.class, t.name as team_name, p.solo_mode, p.pin_reset_requested,
               (SELECT status FROM payments WHERE participant_id = p.id ORDER BY id DESC LIMIT 1) as payment_status
        FROM participants p
        LEFT JOIN teams t ON t.id = p.team_id
        WHERE p.removed_at IS NULL
-         AND (?1 = '' OR p.name LIKE '%' || ?1 || '%' OR p.reg_no LIKE '%' || ?1 || '%' OR p.school LIKE '%' || ?1 || '%' OR p.phone LIKE '%' || ?1 || '%')
+         AND (?1 = '' OR p.name LIKE '%' || ?1 || '%' OR p.reg_no LIKE '%' || ?1 || '%' OR p.school LIKE '%' || ?1 || '%' OR p.phone LIKE '%' || ?1 || '%' OR p.email LIKE '%' || ?1 || '%')
        ORDER BY p.pin_reset_requested DESC, p.created_at DESC
        LIMIT 300`,
     )
@@ -48,19 +49,20 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, data }) =
     <h1>Participants</h1>
     ${banner(notice, "good")}
     <form method="get" action="/catalyst/admin/participants" class="cat-row" style="margin-bottom:14px">
-      <input class="cat-input" name="q" value="${esc(q)}" placeholder="Search name, Reg.No, school, phone" style="flex:1" />
+      <input class="cat-input" name="q" value="${esc(q)}" placeholder="Search name, Reg.No, school, phone, email" style="flex:1" />
       ${button("Search", { type: "submit", variant: "ghost" })}
     </form>
     <p class="cat-muted">${results.length} shown${results.length === 300 ? " (first 300)" : ""}.</p>
     <div class="cat-table-wrap">
       <table class="cat-table">
-        <tr><th>Reg.No</th><th>Name</th><th>School</th><th>Class</th><th>Team</th><th>Payment</th><th></th></tr>
+        <tr><th>Reg.No</th><th>Name</th><th>Email</th><th>School</th><th>Class</th><th>Team</th><th>Payment</th><th></th></tr>
         ${results
           .map(
             (r) => `
           <tr>
             <td>${esc(r.reg_no)} ${r.pin_reset_requested ? '<span class="cat-pill cat-pill-warn">PIN reset?</span>' : ""}</td>
             <td>${esc(r.name)}</td>
+            <td>${r.email ? esc(r.email) : '<span class="cat-muted">not given</span>'}</td>
             <td>${esc(r.school)}</td>
             <td>${esc(r.class)}</td>
             <td>${r.team_name ? esc(r.team_name) : r.solo_mode !== "none" ? `Solo (${esc(r.solo_mode)})` : "—"}</td>
