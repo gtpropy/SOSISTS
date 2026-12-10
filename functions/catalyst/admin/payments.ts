@@ -5,6 +5,12 @@ import { generateReceiptNo } from "../_lib/regno";
 import { logAction } from "../_lib/audit";
 import { notifyPaymentVerified } from "../_lib/notify";
 
+// Default reason pre-filled for cash_pending rows, since cash is no longer
+// accepted — rejecting one of these reopens the online-payment form (with
+// the eSewa QR) on the participant's own Pay page, so this tells them that.
+const CASH_REJECT_REASON =
+  "Cash payments are no longer accepted — please pay online via eSewa, Khalti, or bank transfer from your Pay page (scan the QR code there).";
+
 interface QueueRow {
   id: number;
   participant_id: number;
@@ -45,7 +51,6 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, data }) =
     <p class="cat-muted">${results.length} waiting for review, oldest first.</p>
 
     <form method="post" action="/catalyst/admin/payments">
-      <input type="hidden" name="action" value="verify_bulk" />
       ${
         results.length === 0
           ? `<div class="card">Nothing to review right now. 🎉</div>`
@@ -71,7 +76,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, data }) =
             <form method="post" action="/catalyst/admin/payments" style="flex:1">
               <input type="hidden" name="action" value="reject" />
               <input type="hidden" name="id" value="${r.id}" />
-              <input class="cat-input" style="margin-bottom:6px" name="reason" placeholder="Reason (required)" />
+              <input class="cat-input" style="margin-bottom:6px" name="reason" placeholder="Reason (required)" value="${r.method === "cash" ? esc(CASH_REJECT_REASON) : ""}" />
               ${button("Reject", { type: "submit", variant: "danger" })}
             </form>
           </div>
@@ -80,7 +85,22 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, data }) =
               )
               .join("")
       }
-      ${results.length > 0 ? button("Verify selected (bulk)", { type: "submit", variant: "ghost" }) : ""}
+      ${
+        results.length > 0
+          ? `
+      <div class="card">
+        <label class="cat-field">
+          <span class="cat-field-label">Reason, if rejecting selected</span>
+          <input class="cat-input" name="bulk_reason" value="${esc(CASH_REJECT_REASON)}" />
+        </label>
+        <div class="cat-row" style="gap:8px">
+          ${button("Verify selected", { type: "submit", variant: "ghost", name: "action", value: "verify_bulk" })}
+          ${button("Reject selected", { type: "submit", variant: "danger", name: "action", value: "reject_bulk" })}
+        </div>
+        <p class="cat-muted" style="margin-top:6px">Tick the boxes above, then pick one. Handy for clearing out all the cash ones at once now that cash isn't accepted — rejecting re-opens the online QR payment for them.</p>
+      </div>`
+          : ""
+      }
     </form>
   `;
 
@@ -127,6 +147,26 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, data }) 
     for (const id of ids) if (await verify(id)) count++;
     return Response.redirect(
       new URL(`/catalyst/admin/payments?notice=${encodeURIComponent(`${count} of ${ids.length} verified.`)}`, request.url).toString(),
+      303,
+    );
+  }
+
+  if (action === "reject_bulk") {
+    const ids = form.getAll("ids").map((v) => Number(v)).filter(Number.isFinite);
+    const reason = String(form.get("bulk_reason") ?? "").trim() || "Not specified";
+    let count = 0;
+    for (const id of ids) {
+      const result = await db
+        .prepare("UPDATE payments SET status = 'rejected', reject_reason = ?1 WHERE id = ?2 AND status IN ('submitted', 'cash_pending')")
+        .bind(reason, id)
+        .run();
+      if ((result.meta.changes ?? 0) > 0) {
+        count++;
+        await logAction(db, admin.adminId, "reject_payment", `payment:${id}`, reason);
+      }
+    }
+    return Response.redirect(
+      new URL(`/catalyst/admin/payments?notice=${encodeURIComponent(`${count} of ${ids.length} rejected.`)}`, request.url).toString(),
       303,
     );
   }
