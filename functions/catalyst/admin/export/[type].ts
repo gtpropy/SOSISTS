@@ -9,7 +9,7 @@ export const onRequestGet: PagesFunction<Env, "type"> = async ({ request, env, p
   if (type === "participants") {
     const { results } = await db
       .prepare(
-        `SELECT p.reg_no, p.name, p.phone, p.school, p.class, t.name as team, p.solo_mode,
+        `SELECT p.reg_no, p.name, p.phone, p.email, p.school, p.class, t.name as team, p.solo_mode,
                 (SELECT status FROM payments WHERE participant_id = p.id ORDER BY id DESC LIMIT 1) as payment_status
          FROM participants p LEFT JOIN teams t ON t.id = p.team_id
          WHERE p.removed_at IS NULL
