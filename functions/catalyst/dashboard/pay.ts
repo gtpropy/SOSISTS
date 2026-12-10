@@ -101,25 +101,6 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, data }) =
         ${button("Submit payment", { type: "submit" })}
       </form>
     </div>
-
-    <div class="card">
-      <h3>Pay cash at school</h3>
-      <p class="cat-muted">A volunteer or admin will mark it paid when you hand over the cash.</p>
-      <form method="post" action="/catalyst/dashboard/pay">
-        <input type="hidden" name="action" value="cash" />
-        ${
-          teammates.length > 0
-            ? teammates
-                .map(
-                  (m) =>
-                    `<label class="cat-checkbox"><input type="checkbox" name="pay_for" value="${m.id}" /><span>Also paying cash for ${esc(m.name)}</span></label>`,
-                )
-                .join("")
-            : ""
-        }
-        ${button("I'll pay cash at school", { type: "submit", variant: "ghost" })}
-      </form>
-    </div>
     `
         : ""
     }
@@ -145,19 +126,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, data }) 
   const teammates = participant.team_id ? await getTeamMembers(db, participant.team_id) : [];
   const validPayFor = teammates.filter((m) => m.id !== participant.id && payForIds.includes(m.id));
   const payees = [participant, ...validPayFor];
-
-  if (action === "cash") {
-    for (const payee of payees) {
-      await db
-        .prepare(
-          `INSERT INTO payments (participant_id, method, amount, status, paid_for_by_id)
-           VALUES (?1, 'cash', ?2, 'cash_pending', ?3)`,
-        )
-        .bind(payee.id, cfg.fee_amount, payee.id === participant.id ? null : participant.id)
-        .run();
-    }
-    return redirect("/catalyst/dashboard/pay");
-  }
 
   if (action === "online") {
     const method = String(form.get("method") ?? "");
