@@ -47,6 +47,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, data }) =
   `;
 
   const scripts = `
+<script src="/catalyst/jsqr.min.js"></script>
 <script>
 (function () {
   var mode = "${MODES[0].value}";
@@ -112,56 +113,69 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, data }) =
     input.focus();
   });
 
-  // Camera scanning via the native BarcodeDetector API where available.
-  // Falls back to manual entry only (still fully usable) elsewhere.
+  // Camera scanning via jsQR (pure-JS, canvas-based) rather than the native
+  // BarcodeDetector API — BarcodeDetector is unsupported on desktop Chrome
+  // entirely, unsupported on iOS, and on Android Chrome it depends on a
+  // Google Play Services component that isn't always present or working,
+  // in which case .detect() just never finds anything (no error, nothing
+  // to catch) — camera turns on, scanning silently never works. jsQR works
+  // the same way on every phone/browser that supports getUserMedia.
   var camBtn = document.getElementById("cam-btn");
   var video = document.getElementById("cam-video");
   var camNote = document.getElementById("cam-note");
   var stream = null;
   var scanning = false;
+  var canvas = document.createElement("canvas");
+  var ctx = canvas.getContext("2d", { willReadFrequently: true });
 
-  if (!("BarcodeDetector" in window)) {
+  function stopScanning() {
+    scanning = false;
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    video.style.display = "none";
+    camBtn.textContent = "Start camera scan";
+  }
+
+  if (typeof window.jsQR !== "function" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     camBtn.disabled = true;
     camBtn.textContent = "Camera scan not supported on this browser";
     camNote.textContent = "Use the Reg.No box below instead.";
   } else {
     camBtn.addEventListener("click", async function () {
       if (scanning) {
-        scanning = false;
-        if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
-        video.style.display = "none";
-        camBtn.textContent = "Start camera scan";
+        stopScanning();
         return;
       }
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment", width: { ideal: 720 }, height: { ideal: 720 } },
+        });
         video.srcObject = stream;
         video.style.display = "block";
         await video.play();
         scanning = true;
         camBtn.textContent = "Stop camera scan";
-        var detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+        camNote.textContent = "Point the camera at a ticket QR code.";
         var lastValue = "";
         var lastAt = 0;
         (function loop() {
           if (!scanning) return;
-          detector
-            .detect(video)
-            .then(function (codes) {
-              if (codes.length > 0) {
-                var val = codes[0].rawValue.trim().toUpperCase();
-                var now = Date.now();
-                if (val !== lastValue || now - lastAt > 2500) {
-                  lastValue = val;
-                  lastAt = now;
-                  submitScan(val);
-                }
+          if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            var code = window.jsQR(imageData.data, imageData.width, imageData.height);
+            if (code && code.data) {
+              var val = code.data.trim().toUpperCase();
+              var now = Date.now();
+              if (val !== lastValue || now - lastAt > 2500) {
+                lastValue = val;
+                lastAt = now;
+                submitScan(val);
               }
-            })
-            .catch(function () {})
-            .finally(function () {
-              if (scanning) requestAnimationFrame(loop);
-            });
+            }
+          }
+          if (scanning) setTimeout(loop, 150);
         })();
       } catch (e) {
         camNote.textContent = "Couldn't access the camera — use the Reg.No box below.";

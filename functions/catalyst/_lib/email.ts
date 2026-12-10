@@ -1,11 +1,26 @@
 import { connect } from "cloudflare:sockets";
 
+/** An image referenced from the HTML body via <img src="cid:THIS_CID">. */
+export interface InlineImage {
+  cid: string;
+  contentType: string;
+  data: Uint8Array;
+}
+
+export interface EmailAttachment {
+  filename: string;
+  contentType: string;
+  data: Uint8Array;
+}
+
 export interface EmailMessage {
   to: string;
   toName?: string;
   subject: string;
   html: string;
   text: string;
+  inlineImages?: InlineImage[];
+  attachments?: EmailAttachment[];
 }
 
 async function readSmtpResponse(reader: ReadableStreamDefaultReader<string>): Promise<string> {
@@ -20,33 +35,103 @@ async function readSmtpResponse(reader: ReadableStreamDefaultReader<string>): Pr
   return buffer;
 }
 
+function uint8ToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  const chunkSize = 0x8000; // avoid blowing the call stack on String.fromCharCode(...bytes)
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+/** MIME base64 bodies are conventionally wrapped at 76 chars per line. */
+function wrapBase64(b64: string): string {
+  const lines: string[] = [];
+  for (let i = 0; i < b64.length; i += 76) lines.push(b64.slice(i, i + 76));
+  return lines.join("\r\n");
+}
+
 function buildMimeMessage(from: string, msg: EmailMessage): string {
-  const boundary = `catalyst-${crypto.randomUUID()}`;
+  const altBoundary = `catalyst-alt-${crypto.randomUUID()}`;
+  const relBoundary = `catalyst-rel-${crypto.randomUUID()}`;
+  const mixedBoundary = `catalyst-mix-${crypto.randomUUID()}`;
   const toHeader = msg.toName ? `"${msg.toName.replace(/["\r\n]/g, "")}" <${msg.to}>` : msg.to;
-  const lines = [
+  const inlineImages = msg.inlineImages ?? [];
+  const attachments = msg.attachments ?? [];
+
+  const headers = [
     `From: ISTS CATALYST <${from}>`,
     `To: ${toHeader}`,
     `Subject: ${msg.subject}`,
     `Date: ${new Date().toUTCString()}`,
     `MIME-Version: 1.0`,
-    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+  ];
+
+  const alternativePart = [
+    `Content-Type: multipart/alternative; boundary="${altBoundary}"`,
     ``,
-    `--${boundary}`,
+    `--${altBoundary}`,
     `Content-Type: text/plain; charset="UTF-8"`,
     ``,
     msg.text,
     ``,
-    `--${boundary}`,
+    `--${altBoundary}`,
     `Content-Type: text/html; charset="UTF-8"`,
     ``,
     msg.html,
     ``,
-    `--${boundary}--`,
+    `--${altBoundary}--`,
   ].join("\r\n");
+
+  let message: string;
+
+  if (inlineImages.length === 0 && attachments.length === 0) {
+    message = [...headers, alternativePart].join("\r\n");
+  } else {
+    const relatedPart = [
+      `Content-Type: multipart/related; boundary="${relBoundary}"`,
+      ``,
+      `--${relBoundary}`,
+      alternativePart,
+      ...inlineImages.map((img) =>
+        [
+          `--${relBoundary}`,
+          `Content-Type: ${img.contentType}`,
+          `Content-Transfer-Encoding: base64`,
+          `Content-ID: <${img.cid}>`,
+          `Content-Disposition: inline; filename="${img.cid}"`,
+          ``,
+          wrapBase64(uint8ToBase64(img.data)),
+        ].join("\r\n"),
+      ),
+      `--${relBoundary}--`,
+    ].join("\r\n");
+
+    const attachmentParts = attachments.map((att) =>
+      [
+        `--${mixedBoundary}`,
+        `Content-Type: ${att.contentType}; name="${att.filename}"`,
+        `Content-Transfer-Encoding: base64`,
+        `Content-Disposition: attachment; filename="${att.filename}"`,
+        ``,
+        wrapBase64(uint8ToBase64(att.data)),
+      ].join("\r\n"),
+    );
+
+    message = [
+      ...headers,
+      `Content-Type: multipart/mixed; boundary="${mixedBoundary}"`,
+      ``,
+      `--${mixedBoundary}`,
+      relatedPart,
+      ...attachmentParts,
+      `--${mixedBoundary}--`,
+    ].join("\r\n");
+  }
 
   // Dot-stuffing: a line starting with "." would otherwise be read by the
   // server as the end-of-DATA marker.
-  return lines.replace(/\r\n\./g, "\r\n..");
+  return message.replace(/\r\n\./g, "\r\n..");
 }
 
 /**

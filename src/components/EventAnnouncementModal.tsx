@@ -17,7 +17,7 @@ const event = {
   status: "Interschool Hackathon",
   title: "ISTS CATALYST",
   hook: "Teams of up to 4 build for a 14-hour sprint, then show it off at a public showcase with judges and NPR 40,000 in prizes.",
-  dates: "Dec 12–13, 2026",
+  dates: "Dec 19–20, 2026",
   venue: "SOS HGS School Gandaki, Pokhara",
   registerUrl: "/catalyst/signup",
   detailsUrl: "/catalyst",
