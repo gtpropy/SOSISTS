@@ -1,0 +1,118 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ISTS CATALYST: Repository Structure and Presentation Guidelines</title><style>
+:root{--n:#1c4694;--b:#2c63b8;--c:#00b0ec;--a:#ffb81c;--t:#eaf2fd;--l:#b8c8e4;--d:#0e2550}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Roboto,Arial,sans-serif;color:var(--d);background:#f4f8fe;line-height:1.55}
+header{background:radial-gradient(circle at 15% 0,#3a76d1 0,var(--b) 55%,var(--n) 100%);color:#fff;padding:44px 24px 40px;position:relative}
+header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--c),var(--a))}
+.w{max-width:980px;margin:0 auto}
+header h1{font-size:2.3rem;letter-spacing:.5px}header h1 i{font-style:normal;color:var(--c)}
+header p{color:#cfe3ff;letter-spacing:3px;font-size:.8rem;margin-top:6px}header h2{font-weight:500;margin-top:18px;font-size:1.25rem}
+nav{background:#fff;border-bottom:1px solid var(--l);position:sticky;top:0;z-index:5}
+nav .w{display:flex;gap:6px;flex-wrap:wrap;padding:10px 24px}nav a{color:var(--b);text-decoration:none;font-weight:600;font-size:.88rem;padding:6px 12px;border-radius:20px}nav a:hover{background:var(--t)}
+section{padding:34px 24px 6px}h3{font-size:1.45rem;color:var(--n);margin-bottom:6px;padding-left:12px;border-left:5px solid var(--a)}
+.sub{color:var(--b);margin:0 0 14px 17px;font-size:.95rem}
+.card{background:#fff;border:1px solid var(--l);border-radius:10px;padding:18px 20px;margin:12px 0;box-shadow:0 1px 4px rgba(44,99,184,.08)}
+.must{border-left:5px solid var(--a)}
+pre{background:var(--t);border:1px solid var(--l);border-radius:8px;padding:16px;overflow:auto;font:13.5px/1.5 Consolas,Menlo,monospace;color:var(--n)}
+pre .r{color:#b26a00;font-weight:700}pre .c{color:#5b7bb3}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.93rem;background:#fff;border-radius:8px;overflow:hidden}
+th{background:var(--b);color:#fff;text-align:left;padding:9px 12px}td{padding:9px 12px;border-bottom:1px solid var(--l);vertical-align:top}tr:nth-child(even) td{background:#f4f8fe}
+td.n{font-weight:700;color:var(--b);white-space:nowrap}
+ul{margin:6px 0 6px 22px}li{margin:3px 0}
+.tag{display:inline-block;background:var(--a);color:var(--n);font-weight:700;font-size:.7rem;padding:1px 8px;border-radius:10px;margin-left:6px;vertical-align:middle}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:720px){.g2{grid-template-columns:1fr}}
+.do h4{color:#12803a}.dont h4{color:#b3261e}h4{margin-bottom:4px}
+.bar{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:10px 0;font-size:.72rem;color:#fff;font-weight:700}.bar div{display:flex;align-items:center;justify-content:center}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:720px){.tl{grid-template-columns:1fr 1fr}}
+.tl div{background:#fff;border:1px solid var(--l);border-top:4px solid var(--c);border-radius:8px;padding:10px 12px}.tl b{color:var(--b);display:block}
+footer{margin-top:36px;background:linear-gradient(90deg,var(--n),var(--b));color:#fff;padding:18px 24px;font-size:.85rem}
+@media print{nav{display:none}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card,table{break-inside:avoid}}
+</style></head><body>
+<header><div class=w><h1><i>ISTS</i> CATALYST</h1><p>INTERSCHOOL HACKATHON · 2026</p><h2>Repository Structure and Presentation Guidelines</h2><p style="letter-spacing:.5px;font-size:.95rem;margin-top:10px">SOS Hermann Gmeiner School Gandaki · 19-20 December 2026 · Model submission: <b>github.com/gtpropy/EXAMPLE_REPO</b></p></div></header>
+<nav><div class=w><a href=#rules>Must-haves</a><a href=#structure>Repo structure</a><a href=#readme>README</a><a href=#docs>documentation.pdf</a><a href=#pres>presentation.pdf</a><a href=#commits>Commits</a><a href=#ai>AI disclosure</a><a href=#judging>Judging</a><a href=#check>Checklist</a></div></nav>
+
+<section id=rules><div class=w><h3>1. The must-haves</h3><p class=sub>Missing any of these costs you marks. Check them before 22:00 on 19 December.</p>
+<div class="card must"><ul>
+<li>Repository is <b>private</b> and <b>github.com/gtpropy</b> is added as a <b>collaborator</b>.</li>
+<li><b>documentation.pdf</b> and <b>presentation.pdf</b> are in the <b>root</b> of the repository (not in a folder).</li>
+<li>The repo follows the standard structure below, with a clear <b>README.md</b>.</li>
+<li>Commits are pushed <b>regularly through the 12-hour sprint</b>, at least one every hour, and the final code is frozen by <b>22:00</b>.</li>
+<li>The <b>Google Form</b> (ISTS CATALYST: Official Project Submission) is submitted with the same repository link.</li>
+<li>Every AI tool you used is <b>disclosed</b>. AI is allowed. Hiding it is not.</li></ul></div></div></section>
+
+<section id=structure><div class=w><h3>2. Standard repository structure</h3><p class=sub>Items marked REQUIRED must exist. Others depend on your project type.</p>
+<pre>YOUR_REPO/
+├── <span class=r>README.md</span>              <span class=c># REQUIRED: what, why, how to run</span>
+├── <span class=r>documentation.pdf</span>      <span class=c># REQUIRED: in the ROOT</span>
+├── <span class=r>presentation.pdf</span>       <span class=c># REQUIRED: in the ROOT</span>
+├── LICENSE                <span class=c># MIT is fine</span>
+├── .gitignore             <span class=c># no secrets, no node_modules, no build junk</span>
+├── requirements.txt       <span class=c># or package.json / go.mod: dependency list</span>
+├── src/                   <span class=c># all software source code</span>
+├── tests/                 <span class=c># any tests you wrote</span>
+├── hardware/              <span class=c># hardware projects: firmware, schematic, BOM</span>
+│   ├── firmware/
+│   ├── schematic.png (or .svg / .pdf)
+│   └── BOM.md             <span class=c># parts list with prices</span>
+├── docs/
+│   ├── architecture.md
+│   ├── ai_usage.md        <span class=c># AI disclosure</span>
+│   ├── sprint_log.md      <span class=c># what you did each hour</span>
+│   └── screenshots/       <span class=c># real screenshots / photos</span>
+└── assets/                <span class=c># logo, diagrams, demo images</span></pre>
+<div class=card><b>Do not commit:</b> passwords, API keys, <code>.env</code> files, <code>node_modules</code>, virtual environments, large videos or binaries. Hardware teams: put build photos in <code>docs/screenshots/</code> and keep firmware readable.</div></div></section>
+
+<section id=readme><div class=w><h3>3. README.md</h3><p class=sub>The first thing a judge reads. Make the project understandable in two minutes.</p>
+<table><tr><th>Section</th><th>What to write</th></tr>
+<tr><td class=n>Title and pitch</td><td>Project name and one sentence on what it does.</td></tr>
+<tr><td class=n>Problem</td><td>Who has this problem in Nepal or Pokhara, and why it matters.</td></tr>
+<tr><td class=n>Solution</td><td>What you built and how it solves it. Add 2-3 real screenshots or photos.</td></tr>
+<tr><td class=n>Features</td><td>Only features that work now. Mark anything unfinished as “planned”.</td></tr>
+<tr><td class=n>Tech stack</td><td>Languages, frameworks, boards, sensors, services.</td></tr>
+<tr><td class=n>Architecture</td><td>A simple diagram of how the parts connect.</td></tr>
+<tr><td class=n>Quick start</td><td>Install and run in a few commands. A judge must be able to follow it on a fresh computer.</td></tr>
+<tr><td class=n>Hardware</td><td>Wiring table, parts list (BOM), photos of the build (if any).</td></tr>
+<tr><td class=n>Team</td><td>Name, class and exactly what each member did.</td></tr>
+<tr><td class=n>Limitations and next steps</td><td>Be honest. This earns trust.</td></tr>
+<tr><td class=n>AI tools used</td><td>Short summary with a link to <code>docs/ai_usage.md</code>.</td></tr></table></div></section>
+
+<section id=docs><div class=w><h3>4. documentation.pdf</h3><p class=sub>6-8 pages. Clean, formal, easy to read.</p>
+<table><tr><th>Page</th><th>Content</th></tr>
+<tr><td class=n>1</td><td>Title page: project name, team name and code, members, school, event, date.</td></tr>
+<tr><td class=n>2</td><td>Problem statement and why it matters.</td></tr>
+<tr><td class=n>3</td><td>Solution overview.</td></tr>
+<tr><td class=n>4</td><td>Technologies used and why you chose them.</td></tr>
+<tr><td class=n>5</td><td>Implementation: architecture, data flow, key parts of the code or circuit.</td></tr>
+<tr><td class=n>6</td><td>Team contributions: who did what (must match the commit history).</td></tr>
+<tr><td class=n>7</td><td>External resources: libraries, datasets, tutorials, and every AI tool used.</td></tr>
+<tr><td class=n>8</td><td>What works now, known limitations, future work.</td></tr></table></div></section>
+
+<section id=pres><div class=w><h3>5. presentation.pdf and the live pitch</h3><p class=sub>Slides support you; they do not replace you. The exact pitch time will be announced on the day.</p>
+<div class=g2>
+<div class="card do"><h4>Do</h4><ul><li>One idea per slide, large readable text.</li><li>Real screenshots, photos and diagrams.</li><li>Light, formal colours with strong contrast (blue and white works well).</li><li>Show a working demo. Have a backup recording or screenshots.</li><li>Say who did what.</li><li>Rehearse with a timer.</li></ul></div>
+<div class="card dont"><h4>Do not</h4><ul><li>Paste paragraphs or code walls on slides.</li><li>Use more than two fonts or clashing colours.</li><li>Claim features that do not work.</li><li>Use black or very dark backgrounds, or tiny grey text.</li><li>Read the slides aloud word for word.</li><li>Use copied images without credit.</li></ul></div></div>
+<table><tr><th>Slide</th><th>Content</th></tr>
+<tr><td class=n>1</td><td>Title: project name, team, school.</td></tr><tr><td class=n>2</td><td>Problem.</td></tr><tr><td class=n>3</td><td>Our solution.</td></tr><tr><td class=n>4</td><td>Live demo (what you will show).</td></tr><tr><td class=n>5</td><td>How it works: architecture.</td></tr><tr><td class=n>6</td><td>Technology and what you built in 12 hours.</td></tr><tr><td class=n>7</td><td>Challenges and how you solved them.</td></tr><tr><td class=n>8</td><td>Impact: who benefits and how.</td></tr><tr><td class=n>9</td><td>Limitations and next steps.</td></tr><tr><td class=n>10</td><td>Team and thank you.</td></tr></table></div></section>
+
+<section id=commits><div class=w><h3>6. Commits and the 12-hour sprint</h3><p class=sub>Your commit history is evidence of honest work. Push at least once every hour.</p>
+<div class=tl><div><b>Hour 3</b>Checkpoint: plan, repo set up, first working skeleton.</div><div><b>Hour 6</b>Checkpoint: core feature working.</div><div><b>Hour 9</b>Checkpoint: integrated, tested, bugs fixed.</div><div><b>Hour 12</b>Final freeze at 22:00: docs and both PDFs in root.</div></div>
+<div class=card><ul><li>Write clear messages: <code>feat: add turbidity calibration</code>, not <code>update</code>.</li><li>Every team member should commit under their own GitHub account.</li><li>Do not rewrite history (no force-push, no squashing) and do not change commit dates.</li><li>Do not start from a project you built before the event. Work done before the sprint will be noticed.</li><li>Commits after 22:00 are not accepted.</li></ul></div></div></section>
+
+<section id=ai><div class=w><h3>7. AI disclosure</h3><p class=sub>Using AI is allowed. Hiding it is a problem.</p>
+<div class=card>In <code>docs/ai_usage.md</code> and in <code>documentation.pdf</code>, list each tool (for example ChatGPT, Claude, Copilot, Gemini), what you used it for, and what your team changed or checked yourselves. State which parts were written without AI. Be specific and honest. Judges may ask you to explain any part of your code during the live review.</div></div></section>
+
+<section id=judging><div class=w><h3>8. How you will be judged</h3><p class=sub>Total 100 marks.</p>
+<div class=bar><div style="width:20%;background:#2c63b8">Innovation 20</div><div style="width:25%;background:#1c4694">Technical 25</div><div style="width:20%;background:#00a0d8">Function 20</div><div style="width:15%;background:#d99a00">Problem 15</div><div style="width:10%;background:#5b86cf">Present 10</div><div style="width:10%;background:#12a4dc">Dev 10</div></div>
+<table><tr><th>Criterion</th><th>Marks</th><th>Judges look for</th></tr>
+<tr><td class=n>Innovation and originality</td><td>20</td><td>A fresh idea or approach, not a copy of a known project.</td></tr>
+<tr><td class=n>Technical implementation</td><td>25</td><td>Code or circuit quality, structure, correct use of technology.</td></tr>
+<tr><td class=n>Functionality and execution</td><td>20</td><td>It really works in the demo.</td></tr>
+<tr><td class=n>Problem-solving approach</td><td>15</td><td>Clear problem, sensible solution, good decisions and trade-offs.</td></tr>
+<tr><td class=n>Presentation and communication</td><td>10</td><td>README, documentation, slides and live pitch are clear.</td></tr>
+<tr><td class=n>Development evidence and teamwork</td><td>10</td><td>Steady commits, everyone contributed, honest records.</td></tr></table></div></section>
+
+<section id=check><div class=w><h3>9. Final checklist</h3><p class=sub>Tick every line before 22:00.</p>
+<div class=card><ul style="list-style:none;margin-left:4px">
+<li>☐ Repo is private and gtpropy is a collaborator</li><li>☐ README.md complete with working quick start</li><li>☐ documentation.pdf in root</li><li>☐ presentation.pdf in root</li><li>☐ Standard folders in place (src, docs, assets, hardware if needed)</li><li>☐ docs/ai_usage.md written</li><li>☐ No secrets or junk files committed</li><li>☐ Commits in every hour, final push before 22:00</li><li>☐ Google Form submitted with the repo link</li><li>☐ Demo tested and a backup ready</li></ul></div>
+<div class=card>See a complete model in <b>github.com/gtpropy/EXAMPLE_REPO</b> (LakeWatch, a water-quality logger).<br>Questions: Anuja Gautam, Head of Event Coordination, ISTSSOS · 9768002104</div></div></section>
+<footer><div class=w>SOS Hermann Gmeiner School Gandaki · Rambazar, Pokhara · ISTS CATALYST 2026 · @sos_ists</div></footer></body></html>
