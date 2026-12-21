@@ -60,45 +60,36 @@ const WINNERS: Winner[] = [
   },
 ];
 
-/**
- * One narrow jagged "crack" per letter, each confined to that letter's own
- * horizontal cell so slivers of individual letters show through with solid
- * wall between them — e.g. "C‑‑A‑‑T‑‑A" rather than cracks wandering across
- * letter boundaries and reading as plain noise.
- */
-function letterCracks(letterCount: number, centerX: number, totalWidth: number, yTop: number, yBottom: number, width: number): string {
-  const cellWidth = totalWidth / letterCount;
-  const startX = centerX - totalWidth / 2;
-  const midY = (yTop + yBottom) / 2;
-  const paths: string[] = [];
-  for (let i = 0; i < letterCount; i++) {
-    const cx = startX + cellWidth * (i + 0.5);
-    const jag = i % 2 === 0 ? 5 : -5;
-    paths.push(`<path d="M${cx.toFixed(1)},${yTop} L${(cx + jag).toFixed(1)},${midY} L${cx.toFixed(1)},${yBottom}" fill="none" stroke="#000" stroke-width="${width}"/>`);
-  }
-  return paths.join("");
-}
+// A single jagged fault line running left to right, zigzagging through the
+// text's vertical band — steep zigzags read as wider openings than shallow
+// ones, so the crack naturally varies how much it reveals without needing
+// true stroke tapering. Two short forks branch off it for a shattered look.
+const CRACK_PATH = "M0,70 L60,50 L100,85 L150,55 L190,95 L240,60 L280,100 L330,65 L370,105 L420,70 L460,100 L510,60 L560,90 L600,65";
+const CRACK_FORK_1 = "M150,55 L165,20 L145,5";
+const CRACK_FORK_2 = "M420,70 L440,110 L420,140";
 
-const TEASER_SVG = `<svg viewBox="0 0 600 180" width="100%" height="180" role="img" aria-label="Teaser: something is coming in 2027" xmlns="http://www.w3.org/2000/svg">
+const TEASER_SVG = `<svg viewBox="0 0 600 160" width="100%" height="160" role="img" aria-label="Teaser: a crack in the void reveals CATALYST-2027" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="catGlow" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="catGlow2" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#ff6a3d"/>
-      <stop offset="45%" stop-color="#ffd23f"/>
-      <stop offset="75%" stop-color="#00c2d1"/>
-      <stop offset="100%" stop-color="#2a5298"/>
+      <stop offset="40%" stop-color="#ffd23f"/>
+      <stop offset="70%" stop-color="#00e0c6"/>
+      <stop offset="100%" stop-color="#3d7bff"/>
     </linearGradient>
-    <mask id="wallMask" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="180">
-      <rect x="0" y="0" width="600" height="180" fill="#fff"/>
-      ${letterCracks(8, 300, 370, 34, 80, 6)}
-      ${letterCracks(4, 300, 180, 106, 152, 6)}
-      <path d="M0,20 L40,14 L80,22 L120,12" fill="none" stroke="#000" stroke-width="3"/>
-      <path d="M560,160 L585,150 L600,162" fill="none" stroke="#000" stroke-width="3"/>
+    <filter id="catGlowBlur" x="-20%" y="-100%" width="140%" height="300%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <mask id="crackMask" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="160">
+      <rect width="600" height="160" fill="#fff"/>
+      <path d="${CRACK_PATH}" fill="none" stroke="#000" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${CRACK_FORK_1}" fill="none" stroke="#000" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${CRACK_FORK_2}" fill="none" stroke="#000" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
     </mask>
   </defs>
-  <rect x="0" y="0" width="600" height="180" fill="#101014"/>
-  <text x="300" y="78" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="56" letter-spacing="6" fill="url(#catGlow)">CATALYST</text>
-  <text x="300" y="150" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="56" letter-spacing="10" fill="url(#catGlow)">2027</text>
-  <rect x="0" y="0" width="600" height="180" fill="#17171c" mask="url(#wallMask)"/>
+  <rect width="600" height="160" fill="#000"/>
+  <text x="300" y="95" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-weight="700" font-size="46" letter-spacing="2" fill="url(#catGlow2)">CATALYST-2027</text>
+  <rect width="600" height="160" fill="#030303" mask="url(#crackMask)"/>
+  <path d="${CRACK_PATH}" fill="none" stroke="url(#catGlow2)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" filter="url(#catGlowBlur)" opacity="0.55"/>
 </svg>`;
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
@@ -115,34 +106,40 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   ]);
 
   const body = `
-    <div class="cat-hero">
-      <span class="cat-pill cat-pill-good">✅ Finished</span>
-      <h1 class="doodle-underline" style="margin-top:14px">${esc(cfg.event_name)}</h1>
-      <p style="font-size:1.15rem;max-width:460px;margin:0 auto 20px">That's a wrap! Two days, dozens of teams, one unforgettable build sprint.</p>
-
-      <div class="cat-prize-amount">🏆 NPR ${PRIZE_POOL}</div>
-      <p class="cat-muted" style="margin-top:2px;margin-bottom:20px">awarded across four categories</p>
-
-      <p style="margin-top:4px"><a href="/catalyst/login">Took part? Log in to your dashboard</a></p>
+    <div class="cat-row" style="justify-content:center;margin-bottom:14px">
+      <h1 class="doodle-underline" style="margin:0">${esc(cfg.event_name)}</h1>
     </div>
+
+    <div class="cat-terminal">
+      <div class="cat-terminal-bar">
+        <span class="cat-term-dot cat-term-dot-r"></span><span class="cat-term-dot cat-term-dot-y"></span><span class="cat-term-dot cat-term-dot-g"></span>
+        <span class="cat-terminal-title">ists-catalyst — zsh</span>
+      </div>
+      <div class="cat-terminal-body">
+        <p class="cat-term-line"><span class="cat-term-prompt">$</span> node catalyst_program.js</p>
+        <p class="cat-term-big">CATALYST_PROGRAM<span class="cat-term-dim">.</span>finished()</p>
+        <p class="cat-term-line cat-term-ok">✔ exit code 0 — NPR ${PRIZE_POOL} awarded across 4 categories</p>
+
+        <p class="cat-term-line" style="margin-top:18px"><span class="cat-term-prompt">$</span> cat winners.json</p>
+        ${WINNERS.map(
+          (w) => `<pre class="cat-term-json">{
+  <span class="cat-term-key">"category"</span>: <span class="cat-term-str">"${w.icon} ${esc(w.category)}"</span>,
+  <span class="cat-term-key">"team"</span>: <span class="cat-term-str">"${esc(w.team)}"</span>,
+  <span class="cat-term-key">"project"</span>: <span class="cat-term-str">"${esc(w.project)}"</span>,
+  <span class="cat-term-key">"school"</span>: <span class="cat-term-str">"${esc(w.school)}"</span>,
+  <span class="cat-term-key">"members"</span>: <span class="cat-term-str">"${esc(w.members)}"</span>,
+  <span class="cat-term-key">"summary"</span>: <span class="cat-term-str">"${esc(w.description)}"</span>
+}</pre>`,
+        ).join("")}
+
+        <p class="cat-term-line" style="margin-top:14px"><span class="cat-term-prompt">$</span> <span class="cat-term-cursor">▌</span></p>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:10px"><a href="/catalyst/login">Took part? Log in to your dashboard</a></p>
 
     <div class="card">
       <h3>What was CATALYST?</h3>
       <p>CATALYST was a 2-day hackathon for school students in Pokhara. <strong>Day 1</strong> was a 14-hour build sprint — teams showed up with an idea (or none at all) and built a real project from scratch: an app, a website, a piece of hardware, anything. <strong>Day 2</strong> was a public showcase where judges watched every team demo, asked questions, and handed out NPR ${PRIZE_POOL} in prizes.</p>
-    </div>
-
-    <div class="card">
-      <h3>🏆 View the winning projects</h3>
-      <p class="cat-muted">Four categories, NPR 10,000 each — one team could win more than one.</p>
-      ${WINNERS.map(
-        (w) => `
-        <div class="cat-winner-card">
-          <span class="cat-chip">${w.icon} ${esc(w.category)}</span>
-          <h4 class="cat-winner-title">${esc(w.team)} <span class="cat-muted">&mdash; &ldquo;${esc(w.project)}&rdquo;</span></h4>
-          <p class="cat-muted cat-winner-meta">${esc(w.school)} &middot; ${esc(w.members)}</p>
-          <p>${esc(w.description)}</p>
-        </div>`,
-      ).join("")}
     </div>
 
     <div class="card" style="text-align:center">
@@ -157,7 +154,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     <div class="card cat-teaser-card">
       <p class="cat-teaser-eyebrow">UPCOMING</p>
       <div class="cat-teaser-wall">${TEASER_SVG}</div>
-      <p class="cat-muted" style="text-align:center;margin-top:10px">Something's cracking through the walls of SOS HGS Gandaki. Watch this space.</p>
+      <p class="cat-muted" style="text-align:center;margin-top:10px">A crack in the void. Something's coming. Watch this space.</p>
     </div>
 
     <div class="card">
@@ -186,15 +183,43 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   `;
 
   const head = `<style>
-    .cat-hero { text-align: center; padding: 10px 4px 4px; }
-    .cat-prize-amount { font-family: var(--font-display); font-size: 2.6rem; font-weight: 700; color: var(--ink); margin-top: 6px; }
-    .cat-winner-card {
-      border: 1.5px solid var(--border-strong); border-radius: 12px; padding: 14px 16px; margin-top: 14px;
-      background: #fffdf7;
+    .cat-terminal {
+      border-radius: 12px; overflow: hidden; background: #0d1117; border: 1px solid #272e3a;
+      box-shadow: 3px 4px 0 0 var(--border-strong);
     }
-    .cat-winner-title { margin: 8px 0 2px; font-size: 1.15rem; }
-    .cat-winner-meta { margin-bottom: 8px; font-size: 0.85rem; }
-    .cat-teaser-card { background: #101014; border-color: #101014; }
+    .cat-terminal-bar {
+      display: flex; align-items: center; gap: 7px; padding: 10px 14px;
+      background: #161b22; border-bottom: 1px solid #272e3a;
+    }
+    .cat-term-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+    .cat-term-dot-r { background: #ff5f56; } .cat-term-dot-y { background: #ffbd2e; } .cat-term-dot-g { background: #27c93f; }
+    .cat-terminal-title {
+      margin-left: 8px; color: #8b949e; font-size: 0.75rem;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    .cat-terminal-body {
+      padding: 18px 16px 20px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.82rem; line-height: 1.6; color: #c9d1d9; overflow-x: auto;
+    }
+    .cat-term-line { margin: 0 0 4px; }
+    .cat-term-prompt { color: #27c93f; margin-right: 8px; }
+    .cat-term-big {
+      font-size: 1.4rem; font-weight: 700; color: #39d98a; margin: 10px 0 8px;
+      text-shadow: 0 0 18px rgba(57, 217, 138, 0.45); word-break: break-word;
+    }
+    .cat-term-dim { color: #8b949e; }
+    .cat-term-ok { color: #39d98a; }
+    .cat-term-json {
+      background: #11161d; border: 1px solid #1f2733; border-radius: 8px; padding: 12px 14px;
+      margin: 10px 0; white-space: pre-wrap; word-break: break-word; font-size: 0.78rem;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    .cat-term-key { color: #79c0ff; }
+    .cat-term-str { color: #ffa657; }
+    .cat-term-cursor { animation: catBlink 1s steps(1) infinite; }
+    @keyframes catBlink { 50% { opacity: 0; } }
+
+    .cat-teaser-card { background: #000; border-color: #000; }
     .cat-teaser-eyebrow {
       text-align: center; letter-spacing: 0.3em; font-size: 0.75rem; font-weight: 700;
       color: #8f97b3; margin-bottom: 10px;
