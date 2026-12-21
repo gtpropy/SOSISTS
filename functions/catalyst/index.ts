@@ -106,9 +106,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   ]);
 
   const body = `
-    <div class="cat-row" style="justify-content:center;margin-bottom:14px">
-      <h1 class="doodle-underline" style="margin:0">${esc(cfg.event_name)}</h1>
-    </div>
+    <p class="cat-term-comment">// ${esc(cfg.event_name)}</p>
 
     <div class="cat-terminal">
       <div class="cat-terminal-bar">
@@ -183,6 +181,39 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   `;
 
   const head = `<style>
+    /* This page swaps the whole warm "notebook" theme for a dark/techy one.
+       Redeclaring the shared :root custom properties (loaded after
+       notebook.css's own :root, so these win) cascades the new palette
+       through every rule that already references var(--ink)/var(--border)/
+       etc. — cards, chips, header, footer, links, pills — without having
+       to restyle each one by hand. Scoped to this page's own <style> only;
+       nothing elsewhere on the site reads this. */
+    :root {
+      --paper: #05070a;
+      --paper-card: #0d1117;
+      --ink: #e6edf3;
+      --ink-soft: #9aa4b2;
+      --ink-faint: #6e7681;
+      --border: #272e3a;
+      --border-strong: #30363d;
+      --amber: #58a6ff;
+      --amber-light: #79c0ff;
+      --amber-bg: #112132;
+      --good: #39d98a;
+      --good-bg: #0f2a1d;
+      --bad: #ff7b72;
+      --bad-bg: #2d1214;
+      --warn: #ffa657;
+      --warn-bg: #2b1d0a;
+      --font-display: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    body { background-image: radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px); }
+    .doodle-underline::after { display: none; }
+    .cat-term-comment {
+      font-family: var(--font-display); color: var(--ink-faint);
+      font-size: 0.95rem; margin: 0 0 10px;
+    }
+
     .cat-terminal {
       border-radius: 12px; overflow: hidden; background: #0d1117; border: 1px solid #272e3a;
       box-shadow: 3px 4px 0 0 var(--border-strong);
